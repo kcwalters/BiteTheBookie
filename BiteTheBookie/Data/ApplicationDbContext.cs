@@ -26,6 +26,7 @@ namespace BiteTheBookie.Data
         public DbSet<FantasyPlayer> FantasyPlayers { get; set; }
         public DbSet<FantasyEntry> FantasyEntries { get; set; }
         public DbSet<FantasyEntrySlot> FantasyEntrySlots { get; set; }
+        public DbSet<NewsStory> NewsStories { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -74,6 +75,19 @@ namespace BiteTheBookie.Data
                 entity.HasIndex(e => e.GeneratedAt);
                 entity.Property(e => e.SimulationContent).HasColumnType("nvarchar(max)");
                 entity.Property(e => e.GeneratedAt).HasDefaultValueSql("GETUTCDATE()");
+            });
+
+            builder.Entity<NewsStory>(entity =>
+            {
+                entity.HasIndex(e => e.ContentHash).IsUnique();
+                entity.HasIndex(e => e.League);
+                entity.HasIndex(e => e.PublishedAt);
+                entity.Property(e => e.League).HasMaxLength(10);
+                entity.Property(e => e.Title).HasMaxLength(300);
+                entity.Property(e => e.ContentHash).HasMaxLength(64);
+                entity.Property(e => e.Excerpt).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.Body).HasColumnType("nvarchar(max)");
+                entity.Property(e => e.PublishedAt).HasDefaultValueSql("GETUTCDATE()");
             });
 
             builder.Entity<SiteVideo>(entity =>

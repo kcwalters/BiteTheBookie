@@ -132,10 +132,9 @@ builder.Services.AddScoped<TheOddsApiClient>();
 builder.Services.AddHttpClient<OddsService>();
 builder.Services.AddScoped<IOddsService>(sp => sp.GetRequiredService<OddsService>());
 
-// News (ESPN RSS overrides the stub — only register EspnRssNewsService)
-builder.Services.Configure<EspnNewsOptions>(builder.Configuration.GetSection("EspnNews"));
-builder.Services.AddHttpClient<EspnRssNewsService>();
-builder.Services.AddScoped<INewsService>(sp => sp.GetRequiredService<EspnRssNewsService>());
+// News — AI-generated headlines from the Azure OpenAI (AI Foundry) ChatClient,
+// grounded on live betting lines from The Odds API (IOddsService). Replaces ESPN RSS.
+builder.Services.AddScoped<INewsService, AiOddsNewsService>();
 
 builder.Services.AddHttpClient<PayPalService>();
 

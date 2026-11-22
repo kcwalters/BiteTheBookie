@@ -102,6 +102,19 @@ namespace BiteTheBookie.Services.Implementations
                 succeeded = true;
                 _logger.LogInformation("ESPN {League} schedule for {Date}: {Count} games", league, dateKey, games.Count);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The caller canceled (e.g. the client disconnected). This isn't a failure,
+                // so don't log it as an error or fall back - just propagate the cancellation.
+                throw;
+            }
+            catch (OperationCanceledException)
+            {
+                // A timeout from the resilience pipeline (not the caller's token). We recover
+                // gracefully via the last-known-good fallback below, so log a concise warning
+                // rather than a full-stack error.
+                _logger.LogWarning("Timed out fetching {League} schedule for {Date}; serving fallback if available", league, dateKey);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to fetch {League} schedule for {Date}", league, dateKey);
