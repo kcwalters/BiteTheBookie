@@ -56,11 +56,20 @@
     return !!(el && el.querySelector('.cbb-game'));
   }
 
+  // A ticker can declare its season explicitly via data-in-season (date-based);
+  // otherwise a league counts as in season when it has games to show.
+  function tickerInSeason(league) {
+    var el = document.getElementById(league + '-ticker');
+    var marker = el && el.querySelector('[data-in-season]');
+    if (marker) return marker.getAttribute('data-in-season') === 'true';
+    return tickerHasGames(league);
+  }
+
   // Picks the league to show on load: the previously selected one (if it still has
   // games), otherwise the first league in preferred order that actually has games
   // today/upcoming, falling back to the first league overall.
   function pickInitialLeague(saved) {
-    if (saved && leagues.indexOf(saved) !== -1 && tickerHasGames(saved)) {
+    if (saved && leagues.indexOf(saved) !== -1 && tickerInSeason(saved)) {
       return saved;
     }
     for (var i = 0; i < leagues.length; i++) {
@@ -78,7 +87,7 @@
     // Disable (but keep visible) any league option that has no games so users
     // can see the full list yet can't land on an empty, out-of-season board.
     Array.prototype.forEach.call(select.options, function (opt) {
-      var hasGames = tickerHasGames(opt.value);
+      var hasGames = tickerInSeason(opt.value);
       opt.disabled = !hasGames;
       var baseLabel = opt.getAttribute('data-label') || opt.textContent.replace(/\s*\(out of season\)\s*$/i, '');
       opt.setAttribute('data-label', baseLabel);

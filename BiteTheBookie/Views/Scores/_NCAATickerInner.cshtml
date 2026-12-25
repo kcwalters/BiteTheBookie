@@ -3,8 +3,9 @@
 @{
     bool AwayWinning(NCAATickerView g) => g.AwayScore.HasValue && g.HomeScore.HasValue && g.AwayScore > g.HomeScore;
     bool HomeWinning(NCAATickerView g) => g.AwayScore.HasValue && g.HomeScore.HasValue && g.HomeScore > g.AwayScore;
+    var inSeason = BiteTheBookie.Services.Implementations.NCAAScoresService.IsInSeason();
 }
-<div class="cbb-scoreboard">
+<div class="cbb-scoreboard" data-in-season="@(inSeason ? "true" : "false")">
     <div class="cbb-scoreboard-logo">
         <img src="~/img/NCAAMens_med.png" alt="NCAAM" />
         <span>NCAAM</span>
@@ -12,7 +13,7 @@
     <div class="cbb-scoreboard-track">
         @if (Model.Count == 0)
         {
-            <div class="cbb-scoreboard-empty">Out of season or no games scheduled in the next 10 days</div>
+            <div class="cbb-scoreboard-empty">No scheduled games today</div>
         }
         @foreach (var g in Model)
         {

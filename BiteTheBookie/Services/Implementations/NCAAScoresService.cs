@@ -247,6 +247,19 @@ namespace BiteTheBookie.Services.Implementations
             => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, GetTimeZone("America/New_York", "Eastern Standard Time"));
 
         /// <summary>
+        /// True while men's college basketball is in season. The league is out of season
+        /// from April 15 until October 1 (US Eastern, covering preseason games), regardless
+        /// of whether games are scheduled today.
+        /// </summary>
+        public static bool IsInSeason()
+        {
+            var today = EasternNow().Date;
+            var outOfSeasonStart = new DateTime(today.Year, 4, 15);
+            var seasonStart = new DateTime(today.Year, 10, 1);
+            return today < outOfSeasonStart || today >= seasonStart;
+        }
+
+        /// <summary>
         /// Resolves the timezone of the game's venue from the competition's venue address state.
         /// Falls back to US Eastern when the state is missing or unmapped.
         /// </summary>
